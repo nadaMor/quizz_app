@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quizz_app/pages/login.dart';
+import 'package:quizz_app/pages/participant_pages/participantJoinScreen.dart';
 
 class FirstPage extends StatelessWidget {
   const FirstPage({super.key});
@@ -86,6 +87,10 @@ class FirstPage extends StatelessWidget {
                                   subtitle: 'Join a live quiz',
                                   onPressed: () {
                                     // Navigate to participant screen
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (context) => const ParticipantJoinScreen()),
+                                    );
                                   },
                                 ),
                               ),
