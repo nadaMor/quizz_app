@@ -26,7 +26,8 @@ class _LoginState extends State<Login> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: 60,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 50,
         leading: GestureDetector(
           onTap: () {
             Navigator.pop(context);
@@ -57,20 +58,20 @@ class _LoginState extends State<Login> {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
                 child: Column(
                   children: [
-                    Image.asset('assets/mentimeter_logo.png', height: 60),
+                    Image.asset('assets/mentimeter_logo.png', height: 55),
                     Text(
                       'Welcome back!',
                       style: GoogleFonts.raleway(
                         textStyle: const TextStyle(
                           color: Colors.black87,
-                          fontSize: 40,
+                          fontSize: 35,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                       width: isMobile ? double.infinity : screenWidth * 0.5,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -90,7 +91,7 @@ class _LoginState extends State<Login> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 5),
                           Text(
                             'Sign in to your Mentimeter account',
                             style: GoogleFonts.raleway(
@@ -100,7 +101,7 @@ class _LoginState extends State<Login> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 50),
+                          const SizedBox(height: 40),
                           _emailAddress(),
                           const SizedBox(height: 20),
                           _password(),
@@ -110,10 +111,7 @@ class _LoginState extends State<Login> {
                           _signin(context),
                           const SizedBox(height: 20),
                           _signup(context),
-                          const SizedBox(height: 30),
-                          _separator(),
-                          const SizedBox(height: 30),
-                          _googleLoginButton(),
+                          
                         ],
                       ),
                     ),
@@ -188,23 +186,16 @@ class _LoginState extends State<Login> {
                 await FirebaseAuth.instance.sendPasswordResetEmail(
                   email: _resetEmailController.text.trim(),
                 );
-                Fluttertoast.showToast(
-                  msg: "Password reset email sent!",
-                  toastLength: Toast.LENGTH_LONG,
-                  gravity: ToastGravity.SNACKBAR,
-                  backgroundColor: Colors.black54,
-                  textColor: Colors.white,
-                  fontSize: 14.0,
-                );
+                
               } on FirebaseAuthException catch (e) {
-                Fluttertoast.showToast(
-                  msg: e.message ?? "Something went wrong.",
-                  toastLength: Toast.LENGTH_LONG,
-                  gravity: ToastGravity.SNACKBAR,
-                  backgroundColor: Colors.black54,
-                  textColor: Colors.white,
-                  fontSize: 14.0,
-                );
+                print(e);
+                showDialog(
+                  context: context, 
+                  builder: (context) {
+                    return AlertDialog(
+                      content: Text(e.message.toString()),
+                    );
+                  });
               }
             },
             child: const Text(
@@ -342,20 +333,20 @@ class _LoginState extends State<Login> {
   Widget _forgotPassword() {
     return Align(
       alignment: Alignment.centerRight,
-      child: TextButton(
-        onPressed: () {
-          _showForgotPasswordDialog();
-        },
-        child: const Text(
-          'Forgot Password?',
-          style: TextStyle(
-            color: Color.fromARGB(255, 0, 4, 10),
-            fontWeight: FontWeight.w500,
-            fontSize: 14,
-            decoration: TextDecoration.underline,
+        child: GestureDetector(
+          onTap: () {
+             _showForgotPasswordDialog();
+          },
+          child: const Text(
+            'Forgot Password?',
+            style: TextStyle(
+              color: Color.fromARGB(255, 0, 4, 10),
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              decoration: TextDecoration.underline,
+            ),
           ),
         ),
-      ),
     );
   }
 
@@ -370,11 +361,25 @@ class _LoginState extends State<Login> {
         elevation: 0,
       ),
       onPressed: () async {
-        await AuthService().signin(
-          email: _emailController.text,
-          password: _passwordController.text,
-          context: context,
+        String email = _emailController.text.trim();
+      String password = _passwordController.text.trim();
+
+      // Validate email format
+      if (!EmailValidator.validate(email)) {
+        Fluttertoast.showToast(
+          msg: "Please enter a valid email address",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
         );
+        return;
+      }
+
+      // Proceed with sign-in if email is valid
+      await AuthService().signin(
+        email: email,
+        password: password,
+        context: context,
+      );
       },
       child: const Text(
         "Sign In",
@@ -421,45 +426,5 @@ class _LoginState extends State<Login> {
     );
   }
 
-  Widget _separator() {
-    return Row(
-      children: const [
-        Expanded(child: Divider(color: Colors.black, thickness: 1)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          child: Text(
-            "Or",
-            style: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-        ),
-        Expanded(child: Divider(color: Colors.black, thickness: 1)),
-      ],
-    );
-  }
-
-  Widget _googleLoginButton() {
-    return OutlinedButton.icon(
-      onPressed: ()  {
-       
-    },
-      icon: Image.asset('assets/google_logo.png', height: 20),
-      label: const Text(
-        "Log in with Google",
-        style: TextStyle(
-          color: Colors.black,
-          fontWeight: FontWeight.normal,
-        ),
-      ),
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        side: const BorderSide(color: Color.fromARGB(255, 0, 0, 0)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-        minimumSize: const Size(double.infinity, 50),
-      ),
-    );
-  }
+ 
 }
