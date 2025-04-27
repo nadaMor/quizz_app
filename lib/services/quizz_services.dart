@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -57,32 +56,6 @@ class QuizService {
     }
   }
 
-  // Create a new session
-  Future<String?> createNewSession(String quizId) async {
-    final random = Random();
-    String code = List.generate(8, (index) => random.nextInt(10).toString()).join();
-
-    try {
-      DocumentReference sessionRef = await _firestore.collection('sessions').add({
-        'code': code,
-        'etatQuestion': '',
-        'questionActiveId': '',
-        'quizId': _firestore.collection('quizzes').doc(quizId),
-      });
-
-      await sessionRef.collection('participants').add({
-        'classement': 0,
-        'icone': '',
-        'nom': 'Participant',
-        'score': 0,
-      });
-
-      return sessionRef.id;
-    } catch (e) {
-      print('Error creating session: $e');
-      return null;
-    }
-  }
 
   // Add a new question to a quiz
   Future<void> addQuestion(String quizId) async {

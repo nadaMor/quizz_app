@@ -17,7 +17,7 @@ class ParticipantNameScreen extends StatefulWidget {
 
 class _ParticipantNameScreenState extends State<ParticipantNameScreen> {
   final TextEditingController _nameController = TextEditingController();
-  final FirestoreService _firestoreService = FirestoreService();
+  final SessionService _sessionService = SessionService();
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -32,10 +32,9 @@ class _ParticipantNameScreenState extends State<ParticipantNameScreen> {
       final participantId = DateTime.now().microsecondsSinceEpoch.toString();
 
       // Register participant directly
-      await _firestoreService.registerParticipant(
+      await _sessionService.registerParticipant(
         sessionId: widget.sessionId,
         name: _nameController.text.trim(),
-        participantId: participantId,  // Add this parameter to your service
       );
 
       if (!mounted) return;

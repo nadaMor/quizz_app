@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:quizz_app/services/auth_service.dart';
 import 'package:quizz_app/services/quizz_services.dart';
+import 'package:quizz_app/services/session_service.dart';
 import 'appBar.dart';
 import 'leftPanel.dart';
 import 'rightPanel.dart';
@@ -26,6 +27,7 @@ class _QuizzState extends State<QuizzPage> {
   String? _sessionId; // Store the session ID
 
   final QuizService _quizService = QuizService(); 
+  final SessionService _sessionService = SessionService();
 
    @override
   void initState() {
@@ -49,7 +51,7 @@ class _QuizzState extends State<QuizzPage> {
 
   Future<void> _createNewSession() async {
     if (_quizId != null) {
-      String? sessionId = await _quizService.createNewSession(_quizId!);
+      String? sessionId = await _sessionService.createNewSession(_quizId!);
       if (sessionId != null) {
         setState(() {
           _sessionId = sessionId;

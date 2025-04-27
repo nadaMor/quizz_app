@@ -6,6 +6,9 @@ import 'package:quizz_app/pages/home.dart';
 import 'package:quizz_app/pages/login.dart';
 
 class AuthService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   // Sign up
   Future<void> signup({
     required String name,
@@ -15,136 +18,131 @@ class AuthService {
   }) async {
     try {
       // Create user
-      final userCredential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(email: email, password: password);
+      final userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
       final user = userCredential.user;
       if (user != null) {
-        // Add user to Firestore with UID
-        await addUser(user.uid, name, email);
+        // Add user to Firestore
+        await _addUserToFirestore(user.uid, name, email);
 
-        // Retrieve the user data from Firestore
-        final userDoc = await FirebaseFirestore.instance
-            .collection('administrateurs')
-            .doc(user.uid)
-            .get();
+        // Get user data
+        final userData = await _getUserData(user.uid);
 
-        final userData = userDoc.data() ?? {};
-
-        await Future.delayed(const Duration(seconds: 1));
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (BuildContext context) => Home(userData: userData),
-          ),
-        );
+        // Navigate to home
+        _navigateToHome(context, userData);
       }
     } on FirebaseAuthException catch (e) {
-      String message = '';
-      if (e.code == 'weak-password') {
-        message = 'The password provided is too weak.';
-      } else if (e.code == 'email-already-in-use') {
-        message = 'An account already exists with that email.';
-      }
-      Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.SNACKBAR,
-        backgroundColor: Colors.black54,
-        textColor: Colors.white,
-        fontSize: 14.0,
-      );
+      _handleAuthError(e);
+    } catch (e) {
+      _showErrorToast('An unexpected error occurred');
     }
   }
 
-  // Add user to Firestore
-  Future<void> addUser(String uid, String name, String email) async {
-    await FirebaseFirestore.instance.collection('administrateurs').doc(uid).set({
+  // Sign in
+  Future<void> signin({
+    required String email,
+    required String password,
+    required BuildContext context,
+  }) async {
+    try {
+      // Sign in
+      final userCredential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      // Get user data
+      final userData = await _getUserData(userCredential.user!.uid);
+
+      // Navigate to home
+      _navigateToHome(context, userData);
+    } on FirebaseAuthException catch (e) {
+      _handleAuthError(e);
+    } catch (e) {
+      _showErrorToast('An unexpected error occurred');
+    }
+  }
+
+  // Helper Methods
+
+  Future<void> _addUserToFirestore(String uid, String name, String email) async {
+    await _firestore.collection('administrateurs').doc(uid).set({
       'nom': name,
       'email': email,
       'uid': uid,
     });
   }
 
-  // Sign in
-Future<void> signin({
-  required String email,
-  required String password,
-  required BuildContext context,
-}) async {
-  try {
-    // Sign in with email and password
-    final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    print("Signed in: ${userCredential.user?.email}");
-
-    // Get current user's UID
-    final uid = FirebaseAuth.instance.currentUser!.uid;
-
-    // Get user data from Firestore
-    final userDoc = await FirebaseFirestore.instance
-        .collection('administrateurs')
-        .doc(uid)
-        .get();
-
-    if (!userDoc.exists) {
-      Fluttertoast.showToast(
-        msg: "No Firestore data found for this user.",
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.SNACKBAR,
-        backgroundColor: Colors.black54,
-        textColor: Colors.white,
-        fontSize: 14.0,
-      );
-      return;
+  Future<Map<String, dynamic>> _getUserData(String uid) async {
+    final doc = await _firestore.collection('administrateurs').doc(uid).get();
+    if (!doc.exists) {
+      throw Exception('User data not found');
     }
+    return doc.data()!;
+  }
 
-    final userData = userDoc.data()!;
-    print("Nom: ${userData['nom']}");
-    print("Email: ${userData['email']}");
-
-    // Navigate to the Home page with user data
+  void _navigateToHome(BuildContext context, Map<String, dynamic> userData) {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (BuildContext context) => Home(userData: userData),
+        builder: (context) => Home(userData: userData),
       ),
     );
-  } on FirebaseAuthException catch (e) {
-    String message = '';
-    if (e.code == 'user-not-found') {
-      message = 'No user found for that email.';
-    } else if (e.code == 'wrong-password') {
-      message = 'Wrong password provided for that user.';
+  }
+
+  void _handleAuthError(FirebaseAuthException e) {
+    String message;
+    switch (e.code) {
+      case 'weak-password':
+        message = 'The password provided is too weak.';
+        break;
+      case 'email-already-in-use':
+        message = 'An account already exists with that email.';
+        break;
+      case 'user-not-found':
+        message = 'No user found for that email.';
+        break;
+      case 'wrong-password':
+        message = 'Wrong password provided for that user.';
+        break;
+      case 'invalid-email':
+        message = 'The email address is invalid.';
+        break;
+      case 'user-disabled':
+        message = 'This account has been disabled.';
+        break;
+      default:
+        message = 'An error occurred. Please try again.';
     }
+    _showErrorToast(message);
+  }
+
+  void _showErrorToast(String message) {
     Fluttertoast.showToast(
       msg: message,
       toastLength: Toast.LENGTH_LONG,
-      gravity: ToastGravity.SNACKBAR,
-      backgroundColor: Colors.black54,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.red[700],
       textColor: Colors.white,
-      fontSize: 14.0,
+      fontSize: 16.0,
     );
   }
-}
 
   // Sign out
   Future<void> signout({
     required BuildContext context,
   }) async {
-    await FirebaseAuth.instance.signOut();
-    await Future.delayed(const Duration(seconds: 1));
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (BuildContext context) => Login(),
-      ),
-    );
+    try {
+      await _auth.signOut();
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => Login()),
+      );
+    } catch (e) {
+      _showErrorToast('Error signing out');
+    }
   }
-
-  
 }
-
-

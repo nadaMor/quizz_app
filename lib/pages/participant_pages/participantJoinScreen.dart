@@ -12,7 +12,7 @@ class ParticipantJoinScreen extends StatefulWidget {
 
 class _ParticipantJoinScreenState extends State<ParticipantJoinScreen> {
   final TextEditingController _codeController = TextEditingController();
-  final FirestoreService _firestoreService = FirestoreService();
+  final SessionService _sessionService = SessionService();
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -23,7 +23,7 @@ class _ParticipantJoinScreenState extends State<ParticipantJoinScreen> {
     });
 
     try {
-      final sessionData = await _firestoreService.verifySessionCode(
+      final sessionData = await _sessionService.verifySessionCode(
         _codeController.text.trim(),
       );
 
