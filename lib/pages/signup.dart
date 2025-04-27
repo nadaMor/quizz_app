@@ -28,7 +28,8 @@ class _SignupState extends State<Signup> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        toolbarHeight: 60,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 50,
         leading: GestureDetector(
           onTap: () {
             Navigator.pop(context);
@@ -60,21 +61,20 @@ class _SignupState extends State<Signup> {
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
-                    Image.asset('assets/mentimeter_logo.png', height: 60),
-                    const SizedBox(height: 20),
+                    Image.asset('assets/mentimeter_logo.png', height: 55),
                     Text(
                       'Create a new account.',
                       style: GoogleFonts.raleway(
                         textStyle: const TextStyle(
                           color: Colors.black87,
-                          fontSize: 40,
+                          fontSize: 35,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                       width: isMobile ? double.infinity : screenWidth * 0.5,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -350,6 +350,7 @@ class _SignupState extends State<Signup> {
           return;
         }
         await AuthService().signup(
+          name: _nameController.text,
           email: _emailController.text,
           password: _passwordController.text,
           context: context,

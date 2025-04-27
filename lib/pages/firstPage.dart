@@ -21,18 +21,12 @@ class FirstPage extends StatelessWidget {
                 child: Column(
                   children: [
                     // Logo at the top
-                    const Text(
-                      'LOGO',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 40),
+                    Image.asset('assets/mentimeter_logo.png', height: 55),
+                    const SizedBox(height: 10),
 
                     // Main content container
                     Container(
-                      padding: const EdgeInsets.symmetric(vertical: 50, horizontal: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                       width: isMobile ? double.infinity : screenWidth * 0.5,
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.black, width: 2.0),
