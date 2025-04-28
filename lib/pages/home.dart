@@ -261,83 +261,52 @@ class _HomeState extends State<Home> {
 
 
   Widget _quizCard(Map<String, dynamic> quiz) {
-  return Container(
-    decoration: BoxDecoration(
-      color: const Color(0xFFF6F6F6),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.grey.shade300),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.grey.withOpacity(0.1),
-          blurRadius: 6,
-          offset: const Offset(0, 2),
-        )
-      ],
-    ),
-    child: Column(
-      children: [
-        Expanded(child: Image.asset('assets/quizz.jpg', fit: BoxFit.cover)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                quiz['titre'] ?? "Untitled",
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              PopupMenuButton(
-                offset: const Offset(0, 40),
-                color: Colors.white,
-                itemBuilder: (context) => const [
-                  PopupMenuItem(
-                    value: 'Share',
-                    child: Row(
-                      children: [
-                        Icon(Icons.share, size: 20, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('Share'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'view results',
-                    child: Row(
-                      children: [
-                        Icon(Icons.dashboard, size: 20, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('View results'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit, size: 20, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('Edit'),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete, size: 20, color: Colors.black),
-                        SizedBox(width: 10),
-                        Text('Delete'),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
+  return GestureDetector(
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => QuizzPage(
+            userData: widget.userData,
+            existingQuizData: quiz, // Pass the quiz data
           ),
         ),
-      ],
+      );
+    },
+    child: Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F6F6),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          )
+        ],
+      ),
+      child: Column(
+        children: [
+          Expanded(child: Image.asset('assets/quizz.jpg', fit: BoxFit.cover)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  quiz['titre'] ?? "Untitled",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                // ... your popup menu here ...
+              ],
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
+
 
 }

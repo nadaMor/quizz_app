@@ -41,6 +41,40 @@ class QuizService {
     return quizzes;
   }
 
+  Future<List<Map<String, dynamic>>> getQuestions(String quizId) async {
+  final questionsSnapshot = await FirebaseFirestore.instance
+      .collection('quizzes')
+      .doc(quizId)
+      .collection('questions')
+      .get();
+
+  List<Map<String, dynamic>> questions = [];
+
+  for (var questionDoc in questionsSnapshot.docs) {
+    final questionData = questionDoc.data();
+    final responsesSnapshot = await questionDoc.reference.collection('reponses').get();
+    
+    List<String> options = [];
+    List<bool> correctOptions = [];
+    
+    for (var responseDoc in responsesSnapshot.docs) {
+      final responseData = responseDoc.data();
+      options.add(responseData['reponse'] as String);
+      correctOptions.add(responseData['estCorrecte'] as bool);
+    }
+
+    questions.add({
+      'id': questionDoc.id,
+      'question': questionData['question'],
+      'temps': questionData['temps'],
+      'options': options,
+      'correctOption': correctOptions,
+    });
+  }
+
+  return questions;
+}
+
   // Create a new quiz
   Future<String?> createNewQuiz(String adminUid) async {
     try {
@@ -85,4 +119,6 @@ class QuizService {
       print('Error adding question: $e');
     }
   }
+
+  
 }

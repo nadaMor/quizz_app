@@ -39,9 +39,13 @@ class LeaderboardCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            leaderboard['title'],
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          TextField(
+            controller: TextEditingController(text: leaderboard['title']),
+            onChanged: (value) {
+              leaderboard['title'] = value;
+              // Update Firestore here if needed
+            },
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),

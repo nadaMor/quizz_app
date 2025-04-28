@@ -76,8 +76,9 @@ class LeftSidebar extends StatelessWidget {
 
   Widget _buildQuestionTile(int index) {
     final item = questions[index];
-    final title = item['type'] == 'question' ? item['text'] : item['title'];
-    
+    final title = item['type'] == 'question' 
+      ? (item['text'] ?? item['question'] ?? 'Untitled Question')  // Fallback for questions
+      : (item['title'] ?? 'Untitled Leaderboard');  // Fallback for leaderboards    
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
       decoration: BoxDecoration(

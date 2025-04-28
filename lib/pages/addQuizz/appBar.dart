@@ -5,16 +5,24 @@ class QuizzAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextEditingController searchController;
   final VoidCallback onSearchToggle;
   final VoidCallback onLogout;
+  final String title;
+  final bool isEditing;
+  final TextEditingController? titleController;
+  final Function(String)? onTitleChanged;
 
   const QuizzAppBar({
     Key? key,
+    required this.title,
+    required this.isEditing,
+    this.titleController,
     required this.isSearchVisible,
     required this.searchController,
     required this.onSearchToggle,
     required this.onLogout,
+    this.onTitleChanged,
   }) : super(key: key);
 
-  @override
+   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isTablet = screenWidth >= 600;
@@ -34,7 +42,22 @@ class QuizzAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: AppBar(
         backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        title: Image.asset('assets/mentimeter_logo.png', height: 40),
+        title: isEditing
+          ? TextField(
+              controller: titleController,
+              onChanged: onTitleChanged,
+              style: const TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+              decoration: const InputDecoration(
+                hintText: 'Enter quiz title',
+                border: InputBorder.none,
+              ),
+            )
+          : Text(
+              title,
+              style: const TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black),
+            ),
         actions: [
           if (isSearchVisible)
             Padding(

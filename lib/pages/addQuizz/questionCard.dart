@@ -44,13 +44,17 @@ class VotesLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Convert options to List<String> safely
+    final options = (question['options'] as List).map((e) => e.toString()).toList();
+    final votes = (question['votes'] as List<int>).cast<int>();
+
     return Wrap(
       spacing: 16,
       runSpacing: 8,
-      children: (question['options'] as List<String>).asMap().entries.map((entry) {
+      children: options.asMap().entries.map((entry) {
         final index = entry.key;
         final option = entry.value;
-        final votes = question['votes'][index];
+        final voteCount = votes[index];
         final colors = [Colors.red, Colors.blue, Colors.green, Colors.yellow];
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -64,7 +68,7 @@ class VotesLegend extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('$option: $votes votes'),
+            Text('$option: $voteCount votes'),
           ],
         );
       }).toList(),
