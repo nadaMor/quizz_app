@@ -23,9 +23,10 @@ class _ParticipantJoinScreenState extends State<ParticipantJoinScreen> {
     });
 
     try {
-      final sessionData = await _sessionService.verifySessionCode(
-        _codeController.text.trim(),
-      );
+      final sessionData = '';
+      //await _sessionService.verifySessionCode(
+      //  _codeController.text.trim(),
+      //);
 
       if (sessionData == null) {
         throw Exception('No session found with this code');
@@ -36,8 +37,10 @@ class _ParticipantJoinScreenState extends State<ParticipantJoinScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => ParticipantNameScreen(
-            sessionId: sessionData['sessionId'],
-            quizId: sessionData['quizId'],
+            sessionId: '',
+            //sessionData['sessionId'],
+            quizId: '',
+            //sessionData['quizId'],
           ),
         ),
       );

@@ -3,7 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:quizz_app/pages/home.dart';
-import 'package:quizz_app/pages/login.dart';
+import 'package:quizz_app/test/login.dart';
+import 'package:quizz_app/test/adminDashboard.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -88,7 +89,10 @@ class AuthService {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => Home(userData: userData),
+        //builder: (context) => Home(userData: userData),
+        builder: (context) => AdminDashboard(
+          adminId: userData['uid'], // Use a test admin ID
+        ),
       ),
     );
   }

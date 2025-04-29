@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:quizz_app/firebase_options.dart';
 import 'package:quizz_app/pages/firstPage.dart';
 import 'package:quizz_app/pages/home.dart';
+import 'package:quizz_app/test/test_entry_screen.dart';
 
 Future<void> main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +24,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: FirstPage()
+      home: TestEntryScreen()
     );
   }
 }

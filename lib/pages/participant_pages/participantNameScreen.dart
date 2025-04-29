@@ -32,10 +32,10 @@ class _ParticipantNameScreenState extends State<ParticipantNameScreen> {
       final participantId = DateTime.now().microsecondsSinceEpoch.toString();
 
       // Register participant directly
-      await _sessionService.registerParticipant(
+      /*await _sessionService.registerParticipant(
         sessionId: widget.sessionId,
         name: _nameController.text.trim(),
-      );
+      );*/
 
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/quiz_screen', arguments: {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:quizz_app/pages/addQuizz/quizz.dart';
-import 'package:quizz_app/services/auth_service.dart';
+import 'package:quizz_app/pages/quizz.dart';
+import 'package:quizz_app/test/auth_service.dart';
 import 'package:quizz_app/services/quizz_services.dart';
 
 class Home extends StatefulWidget {
@@ -19,12 +19,17 @@ class _HomeState extends State<Home> {
     await AuthService().signout(context: context);
   }
 
+  void _refreshQuizzes() {
+    setState(() {
+     // _quizzesFuture = QuizService().getQuizzesForCurrentAdmin();
+    });
+  }
   late Future<List<Map<String, dynamic>>> _quizzesFuture;
 
   @override
   void initState() {
     super.initState();
-    _quizzesFuture = QuizService().getQuizzesForCurrentAdmin();
+   // _quizzesFuture = QuizService().getQuizzesForCurrentAdmin();
   }
 
 
@@ -269,9 +274,10 @@ class _HomeState extends State<Home> {
           builder: (context) => QuizzPage(
             userData: widget.userData,
             existingQuizData: quiz, // Pass the quiz data
+            onQuizDeleted: _refreshQuizzes,
           ),
         ),
-      );
+      ).then((_) => _refreshQuizzes());
     },
     child: Container(
       decoration: BoxDecoration(
@@ -298,7 +304,6 @@ class _HomeState extends State<Home> {
                   quiz['titre'] ?? "Untitled",
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                // ... your popup menu here ...
               ],
             ),
           ),

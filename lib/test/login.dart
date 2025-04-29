@@ -2,8 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:quizz_app/pages/signup.dart';
-import 'package:quizz_app/services/auth_service.dart';
+import 'package:quizz_app/test/signup.dart';
+import 'package:quizz_app/test/auth_service.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});

@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:quizz_app/pages/login.dart';
-import 'package:quizz_app/services/auth_service.dart';
+import 'package:quizz_app/test/login.dart';
+import 'package:quizz_app/test/auth_service.dart';
 
 class Signup extends StatefulWidget {
   const Signup({super.key});

@@ -1,124 +1,188 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'session_service.dart';
 
+/// Service for managing quizzes in the application
 class QuizService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final SessionService _sessionService = SessionService();
 
-  // Get quizzes for the current admin
-  Future<List<Map<String, dynamic>>> getQuizzesForCurrentAdmin() async {
-    final currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser == null) return [];
-
-    print("Current User UID: ${currentUser.uid}");
-
-    final adminDocRef = _firestore.doc('administrateurs/${currentUser.uid}');
-    final querySnapshot = await _firestore
-        .collection('quizzes')
-        .where('idAdmin', isEqualTo: adminDocRef)
-        .get();
-
-    print("Query Snapshot: $querySnapshot");
-
-    List<Map<String, dynamic>> quizzes = [];
-
-    for (var doc in querySnapshot.docs) {
-      final quizData = doc.data();
-      quizData['id'] = doc.id;
-      print("Quiz ID: ${quizData['id']}");
-
-      final questionsSnapshot = await doc.reference.collection('questions').get();
-      quizData['questions'] = questionsSnapshot.docs.map((qDoc) => {
-        'question': qDoc['question'],
-        'temps': qDoc['temps'],
-        'reponses': [], // we'll fill it later if needed
-      }).toList();
-
-      print("Quiz Questions: ${quizData['questions']}");
-
-      quizzes.add(quizData);
-    }
-
-    return quizzes;
-  }
-
-  Future<List<Map<String, dynamic>>> getQuestions(String quizId) async {
-  final questionsSnapshot = await FirebaseFirestore.instance
-      .collection('quizzes')
-      .doc(quizId)
-      .collection('questions')
-      .get();
-
-  List<Map<String, dynamic>> questions = [];
-
-  for (var questionDoc in questionsSnapshot.docs) {
-    final questionData = questionDoc.data();
-    final responsesSnapshot = await questionDoc.reference.collection('reponses').get();
-    
-    List<String> options = [];
-    List<bool> correctOptions = [];
-    
-    for (var responseDoc in responsesSnapshot.docs) {
-      final responseData = responseDoc.data();
-      options.add(responseData['reponse'] as String);
-      correctOptions.add(responseData['estCorrecte'] as bool);
-    }
-
-    questions.add({
-      'id': questionDoc.id,
-      'question': questionData['question'],
-      'temps': questionData['temps'],
-      'options': options,
-      'correctOption': correctOptions,
-    });
-  }
-
-  return questions;
-}
-
-  // Create a new quiz
-  Future<String?> createNewQuiz(String adminUid) async {
+  /// Create a new quiz
+  /// Returns the ID of the created quiz
+  Future<String> createQuiz(String adminId, String title) async {
     try {
-      DocumentReference adminRef = _firestore.collection('administrateurs').doc(adminUid);
-      DocumentReference quizRef = await _firestore.collection('quizzes').add({
-        'titre': 'New Quizz',
-        'idAdmin': adminRef,
+      // First, verify the admin exists
+      final adminDoc = await _firestore.doc('administrateurs/$adminId').get();
+
+      if (!adminDoc.exists) {
+        throw Exception('Admin not found');
+      }
+
+      // Create the quiz document
+      final quizRef = await _firestore.collection('quizzes').add({
+        'idAdmin': '/administrateurs/$adminId',
+        'titre': title
       });
+
+      // Create a session for this quiz
+      final sessionCode = SessionService.generateSessionCode();
+      await _firestore.collection('sessions').add({
+        'code': sessionCode,
+        'etatQuestion': '',
+        'questionActiveId': null,
+        'quizId': '/quizzes/${quizRef.id}'
+      });
+
       return quizRef.id;
-    } catch (e) {
-      print('Error creating quiz: $e');
-      return null;
+    } catch (error) {
+      print('Error creating quiz: $error');
+      throw error;
     }
   }
 
-
-  // Add a new question to a quiz
-  Future<void> addQuestion(String quizId) async {
+  /// Add a question to an existing quiz
+  /// Returns the ID of the created question
+  Future<String> addQuestion(String quizId, String questionText, int timeLimit) async {
     try {
-      final newQuestion = {
-        'question': 'New Question',
-        'temps': 30,
-      };
-
-      DocumentReference questionRef = await _firestore
+      // Create the question document
+      final questionRef = await _firestore
           .collection('quizzes')
           .doc(quizId)
           .collection('questions')
-          .add(newQuestion);
+          .add({
+        'question': questionText,
+        'temps': timeLimit
+      });
+      
+      return questionRef.id;
+    } catch (error) {
+      print('Error adding question: $error');
+      throw error;
+    }
+  }
 
-      await _firestore
+  /// Add a possible response to a question
+  /// Returns the ID of the created response
+  Future<String> addResponse(String quizId, String questionId, String responseText, bool isCorrect) async {
+    try {
+      // Create the response document
+      final responseRef = await _firestore
           .collection('quizzes')
           .doc(quizId)
           .collection('questions')
-          .doc(questionRef.id)
+          .doc(questionId)
           .collection('reponses')
           .add({
-        'estCorrecte': false,
-        'reponse': '',
+        'reponse': responseText,
+        'estCorrecte': isCorrect,
+        'votes': 0
       });
-    } catch (e) {
-      print('Error adding question: $e');
+      
+      return responseRef.id;
+    } catch (error) {
+      print('Error adding response: $error');
+      throw error;
     }
   }
 
-  
+  /// Get all questions for a quiz
+  /// Returns array of question objects with their responses
+  Future<List<Map<String, dynamic>>> getQuestions(String quizId) async {
+    try {
+      final questionsSnapshot = await _firestore
+          .collection('quizzes')
+          .doc(quizId)
+          .collection('questions')
+          .get();
+      
+      final questions = <Map<String, dynamic>>[];
+      
+      for (final question in questionsSnapshot.docs) {
+        final questionData = question.data();
+        
+        // Get responses for this question
+        final responsesSnapshot = await _firestore
+            .collection('quizzes')
+            .doc(quizId)
+            .collection('questions')
+            .doc(question.id)
+            .collection('reponses')
+            .get();
+        
+        final responses = responsesSnapshot.docs.map((response) => {
+          'id': response.id,
+          ...response.data()
+        }).toList();
+        
+        questions.add({
+          'id': question.id,
+          ...questionData,
+          'responses': responses
+        });
+      }
+      
+      return questions;
+    } catch (error) {
+      print('Error getting questions: $error');
+      throw error;
+    }
+  }
+
+  /// Create a leaderboard for a quiz
+  /// Returns the ID of the created leaderboard entry
+  Future<String> createLeaderboardEntry(String quizId, int position) async {
+    try {
+      final leaderboardRef = await _firestore
+          .collection('quizzes')
+          .doc(quizId)
+          .collection('leaderBoards')
+          .add({
+        'num': position
+      });
+      
+      return leaderboardRef.id;
+    } catch (error) {
+      print('Error creating leaderboard entry: $error');
+      throw error;
+    }
+  }
+
+  /// Get quiz by ID
+  /// Returns quiz data
+  Future<Map<String, dynamic>> getQuizById(String quizId) async {
+    try {
+      final quizDoc = await _firestore.collection('quizzes').doc(quizId).get();
+      
+      if (!quizDoc.exists) {
+        throw Exception('Quiz not found');
+      }
+      
+      return {
+        'id': quizDoc.id,
+        ...quizDoc.data()!
+      };
+    } catch (error) {
+      print('Error getting quiz: $error');
+      throw error;
+    }
+  }
+
+  /// Get all quizzes for an admin
+  /// Returns array of quiz objects
+  Future<List<Map<String, dynamic>>> getQuizzesByAdmin(String adminId) async {
+    try {
+      final adminPath = '/administrateurs/$adminId';
+      final quizzesQuery = await _firestore
+          .collection('quizzes')
+          .where('idAdmin', isEqualTo: adminPath)
+          .get();
+      
+      return quizzesQuery.docs.map((quiz) => {
+        'id': quiz.id,
+        ...quiz.data()
+      }).toList();
+    } catch (error) {
+      print('Error getting quizzes by admin: $error');
+      throw error;
+    }
+  }
 }
